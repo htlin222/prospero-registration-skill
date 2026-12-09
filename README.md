@@ -196,9 +196,14 @@ CSL styles for reference managers are in [`csl/`](csl/) (AMA 11th, APA 7th).
 ---
 
 <div align="center">
-<sub>
 
-**Keywords:** PROSPERO registration · systematic review · meta-analysis · network meta-analysis · PRISMA · prospective protocol registration · evidence synthesis · research automation · reproducible research · Python
+![PROSPERO](https://img.shields.io/badge/PROSPERO-registration-0b3d6b)
+![Systematic review](https://img.shields.io/badge/systematic-review-3776AB)
+![Meta-analysis](https://img.shields.io/badge/meta--analysis-3776AB)
+![Network meta-analysis](https://img.shields.io/badge/network-meta--analysis-3776AB)
+![PRISMA](https://img.shields.io/badge/PRISMA-2020-2e9e2e)
+![Evidence synthesis](https://img.shields.io/badge/evidence-synthesis-2e9e2e)
+![Protocol registration](https://img.shields.io/badge/protocol-registration-d9822b)
+![Reproducible research](https://img.shields.io/badge/reproducible-research-8A2BE2)
 
-</sub>
 </div>
