@@ -1,0 +1,181 @@
+# PROSPERO registration — the single source of truth for ONE review.
+#
+#   cp data.example.toml data.toml      (data.toml is git-ignored)
+#   python scripts/lint.py data.toml    (offline check: required fields, word limits, options)
+#   python scripts/prospero.py run data.toml
+#
+# Everything here is published under your team's names. PROSPERO treats inaccurate
+# entries (review stage, dates, team membership) as research misconduct, so every
+# value must be true, in English, and agreed by every person listed in [team].
+# The illustrative content below is NOT a real review: replace all of it.
+
+[record]
+target = "humans"            # humans | animals
+variant = "Intervention"     # the only review type PROSPERO currently offers
+purpose = "live"             # live (will be published) | training (never published)
+living = false               # true for a living systematic review
+recordversion = ""           # written back automatically after the draft is created
+timezone = "UTC"             # your IANA time zone, e.g. "Europe/London"; dates are stored as local midnight
+
+[review]
+title = "Exercise Interventions for Cancer-Related Fatigue in Adults Receiving Chemotherapy: A Systematic Review and Meta-Analysis of Randomized Controlled Trials"   # 5-30 words
+condition_tags = ["Fatigue", "Cancer"]      # PICO tags, matched against PROSPERO's vocabulary
+condition_text = "Cancer-related fatigue in adults receiving chemotherapy for any solid tumour."   # optional, <=200 words
+rationale = """
+Cancer-related fatigue is among the most common and distressing symptoms reported during chemotherapy. Exercise is recommended by several guidelines, but trials differ in exercise type, dose and supervision.
+This review will synthesize randomized evidence to estimate the effect of exercise on fatigue during chemotherapy and to explore which characteristics of the intervention modify that effect.
+"""                                          # 5-250 words; one paragraph per line
+objectives = """
+In adults receiving chemotherapy for a solid tumour, does structured exercise reduce cancer-related fatigue compared with usual care or an attention control, and does the effect differ by exercise type, intensity or supervision?
+"""                                          # 10-200 words
+keywords = ["Cancer-related fatigue", "Exercise", "Chemotherapy", "Randomized controlled trials", "Meta-analysis"]   # 3 or more
+countries = ["United Kingdom"]               # where the reviewers are based
+
+[eligibility]
+population_include = "Adults aged 18 years or older receiving chemotherapy for any solid tumour."   # 5-200 words
+population_exclude = "Children and adolescents; survivors who have completed treatment; haematological malignancies."
+intervention_tags = ["Exercise"]             # tags or intervention_include are required
+intervention_include = "Structured aerobic, resistance or combined exercise programmes of at least four weeks, supervised or home-based."
+intervention_exclude = "Yoga, tai chi or other mind-body interventions without a structured exercise component."
+comparator = "comparator"                    # none | comparator | both (comparative and non-comparative studies)
+comparator_tags = ["Usual care"]
+comparator_include = "Usual care, wait-list, or attention control."
+comparator_exclude = ""
+randomized = true
+nonrandomized = false
+design_include = "Parallel-group and cluster randomized controlled trials."     # <=250 words
+design_exclude = "Crossover trials, quasi-randomized and observational studies." # <=150 words
+context = "Hospital, community and home settings in any country."               # 5-250 words
+
+[timeline]
+start = 2027-03-01           # TOML dates, no quotes. Start = after the protocol, before data extraction
+end = 2027-12-31             # a realistic completion date
+
+[protocol]
+mode = "upload"              # none | doi | upload | unavailable
+file = "auto"                # auto = build the PDF from this file; or a path to a .md / .pdf next to data.toml
+public_now = false           # false = keep the PDF private until the review end date
+doi = ""                     # when mode = "doi"
+
+[search_strategy]
+mode = "upload"              # none | upload | in_protocol
+file = "auto"                # auto = build the PDF from the queries below; or a path to a .md / .pdf
+version = "Version 1.0"
+notes = "Strategies will be adapted to each database and re-run before submission of the manuscript."
+
+[[search_strategy.query]]
+name = "PubMed"
+text = """
+("Neoplasms"[Mesh] OR cancer*[tiab] OR neoplasm*[tiab])
+AND ("Fatigue"[Mesh] OR fatigue[tiab])
+AND ("Exercise"[Mesh] OR exercis*[tiab] OR "physical activity"[tiab])
+AND (randomized controlled trial[pt] OR random*[tiab])
+"""
+
+[search]
+published = true
+unpublished = true
+databases = ["CENTRAL", "Embase", "MEDLINE", "CINAHL"]
+# ASSIA | CDSR | CENTRAL | CINAHL | Clinicaltrials.gov | CNKI | Embase | ERIC | Google Scholar
+# | LILACS | MEDLINE | PsycINFO | PubMed | SCIE | Scopus | SSCI
+other_sources = "WHO ICTRP."                 # anything not in the list above, <=50 words
+language_restrictions = false                # true is not automated: set it in the browser
+date_restrictions = false                    # true is not automated: set it in the browser
+other_methods = ["reference list checking", "searching trial or study registers"]
+# contacting authors | reference list checking | searching conference proceedings
+# | searching dissertation and thesis databases | searching trial or study registers | snowballing
+other_methods_text = ""                      # <=50 words
+screening = "two_independent"                # one | two_independent | one_checked | other
+additional = ""                              # <=250 words
+
+[data_collection]
+extraction = "two_independent"               # none | one | two_independent | one_checked | other
+contact_authors = true                       # ask study authors for missing data?
+ipd = false                                  # seek individual participant data?
+rob_tools = ["Cochrane RoB-2"]               # [] = risk of bias will not be assessed
+# AMSTAR-2 | Cochrane RoB-1 | Cochrane RoB-2 | Downs and Black | JBI tools | Newcastle-Ottawa | PROBAST
+# | QUADAS | QUADAS-2 | QUADAS-C | QUAPAS | ROBINS-E | ROBINS-I | ROBIS | Other
+rob_method = "two_independent"               # two_independent | one_checked | one
+rob_additional_info = true                   # ask investigators when information is unclear?
+reporting_bias = true
+reporting_bias_text = "Funnel plots and Egger's test when ten or more trials are available."   # <=50 words
+certainty = true
+certainty_text = "Certainty of evidence will be rated with GRADE for each outcome."            # 5-250 words
+
+[outcomes]
+main = "Cancer-related fatigue at the end of the intervention, measured with any validated scale; standardized mean difference."   # 5-250 words
+additional = "Health-related quality of life; physical function; adverse events; adherence."                                      # <=300 words
+
+[synthesis]
+formal = true                # false = narrative description only
+text = """
+Random-effects meta-analysis (restricted maximum likelihood with Hartung-Knapp adjustment) will pool standardized mean differences for fatigue. Heterogeneity will be described with tau-squared, I-squared and prediction intervals. Prespecified subgroup analyses: exercise type, supervision and cancer type. Sensitivity analysis will exclude trials at high risk of bias. If pooling is inappropriate, results will be summarized narratively following SWiM guidance.
+"""                          # 30-500 words
+
+[stage]                      # the truth today. Not started | Started | Completed
+pilot = "Started"
+searching = "Not started"
+screening = "Not started"
+extraction = "Not started"   # PROSPERO refuses registration once extraction has progressed
+rob = "Not started"
+synthesis = "Not started"
+status = "ongoing"           # ongoing | completed | discontinued
+
+[publication]
+will_publish = true
+languages = ["English"]
+
+[team]                       # at least two members; all must have agreed to be named
+guarantor = "jane.doe@example.org"
+contact = "jane.doe@example.org"
+
+[[team.members]]             # first member = you, the PROSPERO account owner
+title = "Dr"                 # None | Mr | Mrs | Miss | Ms | Dr | Professor | Assistant Professor | Associate Professor | Mx
+first = "Jane"
+last = "Doe"
+email = "jane.doe@example.org"
+orcid = "0000-0002-1825-0097"
+organisation = "Example University"
+country = "England"          # spelled as in PROSPERO's country list, e.g. "Taiwan (R.O.C)", "United States of America"
+conflict = ""                # "" = none to declare; otherwise 5-100 words
+
+[[team.members]]
+title = "Professor"
+first = "John"
+last = "Roe"
+email = "john.roe@example.org"
+organisation = "Example University"
+country = "England"
+conflict = ""
+
+[affiliation]
+text = "Example University"  # 1-20 words
+
+[funding]
+type = "institution_supported"   # institution_supported | unfunded_own_time | funded
+details = ""                     # <=50 words; name the funder when type = "funded"
+
+[peer_review]
+peer_reviewed = false
+
+[additional]
+info = ""                    # <=250 words
+
+[conflict]
+declare = false              # true = there are other review-level conflicts to declare
+text = ""                    # 10-200 words when declare = true
+
+[mesh]
+auto = true                  # ask NLM "MeSH on Demand" through PROSPERO
+terms = []                   # or list MeSH headings yourself with auto = false
+
+# PROSPERO shows its closest already-registered reviews. The top three each need a decision.
+# Run `python scripts/prospero.py similar data.toml` to list them, read them, then answer here.
+[similar]
+check = true
+# [[similar.decision]]
+# accession = "CRD420261234567"
+# similar = true             # false = "this review is different to ours" (nothing else needed)
+# proceed = true
+# reasons = ["population"]   # population | intervention | outcomes | uptodate | methods | coi
+# other = "Free-text explanation of how your review differs."

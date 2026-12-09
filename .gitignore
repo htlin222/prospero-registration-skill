@@ -1,0 +1,22 @@
+# credentials and session
+.env
+.env.*
+!.env.example
+.session.json
+
+# your registrations (real names, emails, unpublished protocols)
+data.toml
+records/
+build/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# os / editor
+.DS_Store
+.vscode/
+.idea/

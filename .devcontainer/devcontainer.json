@@ -1,0 +1,16 @@
+{
+  "name": "prospero-registration",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {
+    "ghcr.io/rocker-org/devcontainer-features/pandoc:1": {}
+  },
+  "secrets": {
+    "PROSPERO_EMAIL": {
+      "description": "Email of your PROSPERO account (https://www.crd.york.ac.uk/PROSPERO)"
+    },
+    "PROSPERO_PASSWORD": {
+      "description": "Password of your PROSPERO account"
+    }
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh"
+}
