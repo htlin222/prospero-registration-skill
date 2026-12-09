@@ -14,12 +14,21 @@ POST https://www.crd.york.ac.uk/PROSPERO/api/authenticate/basic
 Content-Type: application/json
 {"email": "<email>", "password": "<password>"}        # plain text, no client-side hashing/encoding
 ```
-- Response JSON: if `status == 500` -> `errormessage` is shown (failed login; HTTP errors carry `response.data.error`).
-  Otherwise: `sessionStorage.token = response.token` and `sessionStorage.user = JSON.stringify(<whole response>)`
-  (the user object has at least `orcid`; a missing ORCID disables creating "live" records).
-- **Cookie [C]**: every captured request carries a cookie named `prospero_jwt`. It must be set by the login response
-  (`Set-Cookie`) **[?]** — keep a cookie jar. This matters: all `fetch()`-based GETs (see table) send *only* the
-  cookie + `prospero-auth-token`, never `prospero-access-token`.
+- Response JSON **[C]**: `{title, firstname, lastname, email, orcid, useruuid, role, token}`. On failure the body is
+  `{status: 500, errormessage: "PASSWORD"|...}` with **HTTP 200** (every endpoint returns 200; read the body, not the
+  status). On success the client sets `sessionStorage.token = response.token` and `sessionStorage.user = JSON.stringify(response)`.
+  A missing `orcid` disables creating "live" records. The `token` JWT (`HS256`) carries `{email, role, useruuid, iat}`
+  and **no `exp`** — it does not self-expire by claim.
+- **Cookie [C]**: the login response sets `Set-Cookie: prospero_jwt=<JWT>; Max-Age=86400; Path=/; HttpOnly; Secure;
+  SameSite=None` (confirmed by observing a real login). It is a *different* JWT from the access token, carries `{iat, exp}`,
+  and expires 24 h after login — this is the effective session lifetime. Being `HttpOnly` it is invisible to page JS
+  (`document.cookie`), so keep a cookie jar. All `fetch()`-based GETs send *only* the cookie + `prospero-auth-token`,
+  never `prospero-access-token`; axios POSTs send both headers + the cookie.
+- **What each call needs [C]** (bodies, not status codes, since all are 200): `record/getuserrecordlist` and
+  `record/recorddashboard` require a **valid `prospero-access-token`** (cookie alone, or a malformed token, returns
+  `{status:"error", errorcode:124205x}`); `record/section` GET is served from the **cookie** alone. Omitting the
+  `prospero-auth-token` header entirely gives `errormessage: "header value undefined"`. Sending token + cookie +
+  auth-token on everything is the safe rule. A second login issues a new token without invalidating the first.
 - Headers:
   - axios calls (`Or.get/post`): `prospero-access-token: <sessionStorage token>`, `prospero-auth-token: btoa(String(Date.now()))`,
     plus `Cache-Control: no-cache`, `Pragma: no-cache`, `Expires: 0` (axios global defaults **[B]**; not visible in the
@@ -30,8 +39,9 @@ Content-Type: application/json
   `GET authenticate/user` (returns the user object when sessionStorage is empty; cookie session probe);
   `POST authenticate/basic/password/reset {email}`, `PUT authenticate/basic/password/code {code}` -> `{valid, expired}`,
   `POST authenticate/basic/password/update {pwrd, code}`.
-- **Logout [B]**: client-side only (`sessionStorage.removeItem("token"/"user")`); no API call. **No token refresh** exists
-  in the bundle; an expired token just produces errors -> log in again. Token lifetime unknown **[?]** (decode the JWT `exp`).
+- **Logout [C]**: client-side only, no API call. Observed: it removes `sessionStorage.user` and expires the
+  `prospero_jwt` cookie, but leaves `sessionStorage.token` behind (a harmless bundle quirk). **No token refresh** exists;
+  when the 24 h cookie lapses, log in again. An HTTP client logs out simply by dropping its token and cookie jar.
 
 ## b. Record lifecycle
 
